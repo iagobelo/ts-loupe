@@ -57,7 +57,7 @@ over(money)((amount) => amount * 2)(user); // { name: 'Jerry Lee', pocket: { mon
 
 ## API
 
-- [`lens`](#lens) · [`prop`](#prop) · [`view`](#view) · [`set`](#set) · [`over`](#over) · [`compose`](#compose)
+- [`lens`](#lens) · [`prop`](#prop) · [`path`](#path) · [`view`](#view) · [`set`](#set) · [`over`](#over) · [`compose`](#compose)
 
 Every function is curried and never mutates its input.
 
@@ -143,6 +143,27 @@ updated.greet(); // 'hi Leon'
 ```
 
 Writing to `null` or `undefined` throws a `TypeError` rather than inventing an object.
+
+### `path`
+
+Creates a lens focused on a nested path of properties. Like [`prop`](#prop), it has two forms:
+
+```typescript
+type Obj = { user: { name: string; data: { xablau: number } } };
+const obj: Obj = { user: { name: 'Len', data: { xablau: 1 } } };
+
+// Inferred: no type arguments needed.
+path('user', 'data', 'xablau').get(obj); // number
+path('user', 'data', 'xablau').set(42)(obj); // Obj
+
+// Explicit: pass the object type and each key (1 to 7) to get a concrete Lens.
+const xablauLens = path<Obj, 'user', 'data', 'xablau'>('user', 'data', 'xablau');
+over(xablauLens)((n) => n + 1)(obj);
+```
+
+Because `path` delegates to [`compose`](#compose) and [`prop`](#prop), arrays stay arrays, class
+instances keep their prototypes at every level, and writing through `null` or `undefined` throws a
+`TypeError`. Calling `path()` with no keys is both a compile error and a runtime `TypeError`.
 
 ### `view`
 

@@ -44,7 +44,7 @@ describe.each(formats)('$name', ({ load }) => {
 
   it('exposes every public named export', () => {
     expect(Object.keys(L).toSorted()).toEqual(
-      expect.arrayContaining(['compose', 'lens', 'over', 'prop', 'set', 'view']),
+      expect.arrayContaining(['compose', 'lens', 'over', 'path', 'prop', 'set', 'view']),
     );
   });
 
@@ -110,6 +110,16 @@ describe.each(formats)('$name', ({ load }) => {
 
   it('throws when composing nothing', () => {
     expect(() => (L.compose as unknown as () => unknown)()).toThrow(/at least one lens/i);
+  });
+
+  it('reads and writes a nested path and throws on empty path', () => {
+    const source = { user: { data: { xablau: 1 }, name: 'Len' } };
+
+    expect(L.path('user', 'data', 'xablau').get(source)).toBe(1);
+    expect(L.path('user', 'data', 'xablau').set(42)(source)).toEqual({
+      user: { data: { xablau: 42 }, name: 'Len' },
+    });
+    expect(() => (L.path as unknown as () => unknown)()).toThrow(/at least one key/i);
   });
 
   it('throws instead of fabricating an object from null', () => {
