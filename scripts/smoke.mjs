@@ -28,7 +28,7 @@ for (const [format, L] of [
   ['ESM', esm],
   ['CJS', cjs],
 ]) {
-  for (const name of ['lens', 'prop', 'view', 'set', 'over', 'compose']) {
+  for (const name of ['lens', 'prop', 'path', 'view', 'set', 'over', 'compose']) {
     assert.equal(typeof L[name], 'function', `${format}: ${name} is missing`);
   }
 
@@ -52,6 +52,19 @@ for (const [format, L] of [
 
   assert.throws(() => L.prop('x').set(1)(null), TypeError, `${format}: null throws`);
   assert.throws(() => L.compose(), /at least one lens/i, `${format}: empty compose throws`);
+
+  const nested = L.path('user', 'data', 'xablau');
+  assert.equal(
+    nested.get({ user: { data: { xablau: 7 }, keep: 1 } }),
+    7,
+    `${format}: path reads nested value`,
+  );
+  assert.deepEqual(
+    nested.set(9)({ user: { data: { xablau: 7 }, keep: 1 } }),
+    { user: { data: { xablau: 9 }, keep: 1 } },
+    `${format}: path writes nested value preserving siblings`,
+  );
+  assert.throws(() => L.path(), /at least one key/i, `${format}: empty path throws`);
 
   console.log(`  ${format}: ok`);
 }
